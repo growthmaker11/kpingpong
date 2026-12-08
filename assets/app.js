@@ -8,7 +8,6 @@
   const feedback=document.getElementById('formFeedback');
   const submit=document.getElementById('submitBooking');
   const hint=document.getElementById('bookingHint');
-  const bank=document.getElementById('bankCard');
   let kind='trial', loadingSeq=0;
   dateField.min=K.seoulToday();
   dateField.max=K.addDays(K.seoulToday(),60);
@@ -30,9 +29,8 @@
       button.setAttribute('aria-pressed',String(selected));
     });
     hint.textContent=kind==='trial'
-      ? '첫 방문 30분 레슨비 무료 · 장소사용료 10,000원 별도'
+      ? '처음 방문하시는 분을 위한 최초 1회 30분 무료 체험'
       : '정기 레슨: 화·목 19~22시 / 토·일 15~19시 · 30분 단위';
-    bank.hidden=kind!=='trial';
   }
   document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>setKind(b.dataset.type)));
   document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>setKind(a.dataset.pick)));
@@ -70,12 +68,6 @@
   }
   dateField.addEventListener('change',loadSlots);
 
-  document.getElementById('copyAccount').addEventListener('click',async(event)=>{
-    const button=event.currentTarget;
-    try{await navigator.clipboard.writeText('79423893156');button.textContent='복사 완료 ✓';}
-    catch{button.textContent='복사 불가';}
-    setTimeout(()=>{button.textContent='계좌 복사';},2200);
-  });
   const dialog=document.getElementById('privacyDialog');
   document.getElementById('privacyDetails').addEventListener('click',()=>dialog.showModal());
   dialog.querySelectorAll('[data-close-dialog]').forEach(b=>b.addEventListener('click',()=>dialog.close()));
@@ -93,14 +85,14 @@
     const phone=data.phone.replace(/\D/g,'');
     if (!/^0\d{9,10}$/.test(phone)){showMessage('휴대전화 번호를 정확하게 입력해 주세요.');return;}
     if (!K.levelNames.includes(data.level)){showMessage('탁구 실력을 선택해 주세요.');return;}
-    if(!data.privacy || !data.policy){showMessage('개인정보 수집 및 예약·환불 규정에 모두 동의해 주세요.');return;}
+    if(!data.privacy || !data.policy){showMessage('개인정보 수집 및 예약 변경 안내에 모두 동의해 주세요.');return;}
     if(!K.ready){showMessage('현재는 홈페이지 미리보기 상태입니다. 예약 신청은 저장되지 않습니다. 연결 설정 전에는 010-6357-8180으로 문의해 주세요.');return;}
     submit.disabled=true;submit.textContent='예약 접수 중…';
     try{
       const result=await K.booking(data);
       const no=String(result?.booking_no || '').slice(0,8).toUpperCase();
       const confirmation=kind==='trial'
-        ? `신청이 접수되었습니다! (접수번호: ${no})\n\n카카오뱅크 79423893156 · 박성욱\n장소사용료 10,000원을 입금해 주세요.\n관리자가 실제 입금 내역을 확인한 후 예약이 확정됩니다.\n\n※ 노쇼 시 장소사용료는 환불되지 않습니다. 예약 변경은 레슨 시작 24시간 전까지 문의해 주세요.`
+        ? `무료 체험 신청이 접수되었습니다! (접수번호: ${no})\n\n관리자 확인 후 예약이 확정됩니다.\n예약 변경은 레슨 시작 24시간 전까지 문의해 주세요.\n문의: 010-6357-8180`
         : `정기 레슨 신청이 접수되었습니다! (접수번호: ${no})\n\n관리자 확인 후 예약이 확정됩니다.\n문의: 010-6357-8180`;
       showMessage(confirmation,true);
       const oldKind=kind;form.reset();setKind(oldKind);showMessage(confirmation,true);
